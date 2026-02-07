@@ -4,7 +4,7 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @State private var selectedTab = 1  // Add this line to set HOG as default
+    @State private var selectedTab = 1  // Add this line to set Goals as default
 
     var body: some View {
         TabView(selection: $selectedTab) {  // Add selection parameter
@@ -14,11 +14,17 @@ struct ContentView: View {
                 }
                 .tag(0)
                 
-            CombinedTrackerView()
+            GoalsListView()
                 .tabItem {
-                    Label("HoG", systemImage: "checkmark.circle")
+                    Label("Goals", systemImage: "target")
                 }
                 .tag(1)
+                
+            HabitsListView()
+                .tabItem {
+                    Label("Habits", systemImage: "repeat")
+                }
+                .tag(2)
         }
         .background(Color(UIColor.systemBackground))
     }

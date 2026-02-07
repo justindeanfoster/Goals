@@ -8,7 +8,8 @@ struct GoalsListView: View {
     @State private var showAddGoalForm = false
     @State private var selectedGoal: Goal?
     @State private var showEditGoalForm = false
-    @State private var goalToDelete: Goal? // Add this state
+    @State private var goalToDelete: Goal?
+    @State private var journalEntryTarget: JournalEntryTarget?
     var isEmbedded: Bool = false
 
     var body: some View {
@@ -25,6 +26,11 @@ struct GoalsListView: View {
         }
         .sheet(isPresented: $showAddGoalForm) { AddGoalForm() }
         .sheet(item: $selectedGoal) { goal in EditGoalForm(goal: goal) }
+        .sheet(item: $journalEntryTarget) { target in
+            journalEntrySheet(target: target)
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+        }
         .alert("Delete Goal", isPresented: .constant(goalToDelete != nil), actions: {
             Button("Cancel", role: .cancel) {
                 goalToDelete = nil
@@ -40,10 +46,14 @@ struct GoalsListView: View {
     }
 
     private var goalsList: some View {
-        List {
-            ForEach(goals) { goal in
-                goalRow(goal)
+        ScrollView {
+            VStack(spacing: 16) {
+                ForEach(goals) { goal in
+                    goalRow(goal)
+                        .padding(.horizontal)
+                }
             }
+            .padding(.vertical)
         }
     }
 
@@ -52,7 +62,16 @@ struct GoalsListView: View {
     private func goalRow(_ goal: Goal) -> some View {
         NavigationLink(destination: GoalDetailView(goal: goal)) {
             VStack(alignment: .leading) {
-                Text(goal.title).font(.headline)
+                HStack {
+                    Text(goal.title)
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                    if goal.isCompleted {
+                        Spacer()
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                    }
+                }
                 HStack {
                     Text("Days Worked: \(goal.daysWorked)")
                     Spacer()
@@ -60,25 +79,47 @@ struct GoalsListView: View {
                 }
                 .font(.caption)
                 .foregroundColor(.gray)
+
+                let currentWeekStart = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))!
+                HStack(spacing: 2) {
+                    ForEach(0..<7, id: \.self) { dayOffset in
+                        let date = Calendar.current.date(byAdding: .day, value: dayOffset, to: currentWeekStart)!
+                        let hasDirectEntry = goal.journalEntries.contains(where: { Calendar.current.isDate($0.timestamp, inSameDayAs: date) })
+                        let hasHabitEntry = goal.relatedHabits.contains(where: { habit in
+                            habit.journalEntries.contains(where: { Calendar.current.isDate($0.timestamp, inSameDayAs: date) })
+                        })
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(hasDirectEntry || hasHabitEntry ? Color.green : Color.gray)
+                            .frame(width: 10, height: 10)
+                    }
+                }
+                .padding(.top, 4)
             }
-            .padding(.vertical, 5)
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.systemGray6))
+            .cornerRadius(10)
+            .shadow(radius: 2, x: 0, y: 2)
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(goal.isCompleted ? Color.green : Color.clear, lineWidth: 2)
+            )
         }
-        .contextMenu { goalContextMenu(goal) }
+        .contextMenu {
+            Button { journalEntryTarget = .goal(goal) } label: { Label("Add Journal Entry", systemImage: "square.and.pencil") }
+            Button { selectedGoal = goal } label: { Label("Edit Goal", systemImage: "pencil") }
+            Button { goalToDelete = goal } label: { Label("Delete Goal", systemImage: "trash") }
+        }
     }
-
-    // MARK: - Context Menu
-
-    private func goalContextMenu(_ goal: Goal) -> some View {
-        Group {
-            Button(action: {
-                selectedGoal = goal
-                showEditGoalForm = true
-            }) {
-                Label("Edit Goal", systemImage: "pencil")
-            }
-            Button(action: { goalToDelete = goal }) {  // Update this line
-                Label("Delete Goal", systemImage: "trash")
-            }
+    
+    // MARK: - Generalized Journal Entry Sheet
+    @ViewBuilder
+    private func journalEntrySheet(target: JournalEntryTarget) -> some View {
+        switch target {
+        case .goal(let goal):
+            AddJournalEntryForm(goal: goal, habit: nil)
+        case .habit(let habit):
+            AddJournalEntryForm(goal: nil, habit: habit)
         }
     }
 
@@ -104,5 +145,19 @@ struct GoalsListView: View {
             modelContext.delete(relation)
         }
         modelContext.delete(goal)
+    }
+}
+
+// MARK: - JournalEntryTarget Enum
+
+private enum JournalEntryTarget: Identifiable {
+    case goal(Goal)
+    case habit(Habit)
+
+    var id: String {
+        switch self {
+        case .goal(let goal): return "goal-\(goal.id.uuidString)"
+        case .habit(let habit): return "habit-\(habit.id.uuidString)"
+        }
     }
 }

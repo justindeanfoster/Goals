@@ -6,6 +6,9 @@ struct CombinedTrackerView: View {
     @Query private var goals: [Goal]
     @Query private var habits: [Habit]
     
+    // Tab selection
+    @State private var selectedTab: Tab = .goals
+    
     // Goal states
     @State private var showingAddGoalForm = false
     @State private var selectedGoal: Goal?
@@ -26,37 +29,41 @@ struct CombinedTrackerView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                ScrollView {
-                    VStack(spacing: 16) {
-                        HStack {
-                            Text("Goals").font(.title2).bold()
-                            Spacer()
-                        }
-                        .padding(.horizontal)
-                        
-                        ForEach(goals.filter { showCompletedGoals || !$0.isCompleted }) { goal in
-                            goalRow(goal)
-                                .padding(.horizontal)
-                        }
-                        
-                        HStack {
-                            Text("Habits").font(.title2).bold()
-                            Spacer()
-                        }
-                        .padding(.horizontal)
-                        .padding(.top)
-                        
-                        LazyVGrid(columns: [
-                            GridItem(.flexible()),
-                            GridItem(.flexible())
-                        ], spacing: 16) {
-                            ForEach(habits) { habit in
-                                habitCell(habit)
+                TabView(selection: $selectedTab) {
+                    // Goals Tab
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            ForEach(goals.filter { showCompletedGoals || !$0.isCompleted }) { goal in
+                                goalRow(goal)
+                                    .padding(.horizontal)
                             }
                         }
-                        .padding(.horizontal)
+                        .padding(.vertical)
                     }
-                    .padding(.vertical)
+                    .tabItem {
+                        Label("Goals", systemImage: "target")
+                    }
+                    .tag(Tab.goals)
+                    
+                    // Habits Tab
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            LazyVGrid(columns: [
+                                GridItem(.flexible()),
+                                GridItem(.flexible())
+                            ], spacing: 16) {
+                                ForEach(habits) { habit in
+                                    habitCell(habit)
+                                }
+                            }
+                            .padding(.horizontal)
+                        }
+                        .padding(.vertical)
+                    }
+                    .tabItem {
+                        Label("Habits", systemImage: "repeat")
+                    }
+                    .tag(Tab.habits)
                 }
                 
                 // Floating Action Button
@@ -65,11 +72,14 @@ struct CombinedTrackerView: View {
                     HStack {
                         Spacer()
                         Menu {
-                            Button(action: { showingAddGoalForm = true }) {
-                                Label("New Goal", systemImage: "target")
-                            }
-                            Button(action: { showingAddHabitForm = true }) {
-                                Label("New Habit", systemImage: "repeat")
+                            if selectedTab == .goals {
+                                Button(action: { showingAddGoalForm = true }) {
+                                    Label("New Goal", systemImage: "target")
+                                }
+                            } else {
+                                Button(action: { showingAddHabitForm = true }) {
+                                    Label("New Habit", systemImage: "repeat")
+                                }
                             }
                         } label: {
                             Image(systemName: "plus")
@@ -87,12 +97,12 @@ struct CombinedTrackerView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
-                        Button(action: { showCompletedGoals.toggle() }) {
-                            Label(showCompletedGoals ? "Hide Completed Goals" : "Show Completed Goals",
-                                  systemImage: showCompletedGoals ? "eye.slash" : "eye")
+                        if selectedTab == .goals {
+                            Button(action: { showCompletedGoals.toggle() }) {
+                                Label(showCompletedGoals ? "Hide Completed Goals" : "Show Completed Goals",
+                                      systemImage: showCompletedGoals ? "eye.slash" : "eye")
+                            }
                         }
-                        // Future options can go here too
-                        // Button("Sort by Date") { ... }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .font(.title2)
@@ -265,6 +275,13 @@ struct CombinedTrackerView: View {
         habit.goalRelations.removeAll()
         modelContext.delete(habit)
     }
+}
+
+// MARK: - Tab Enum
+
+private enum Tab {
+    case goals
+    case habits
 }
 
 // MARK: - JournalEntryTarget Enum
