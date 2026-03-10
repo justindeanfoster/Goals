@@ -19,7 +19,19 @@ struct HabitsListView: View {
                 NavigationView {
                     habitsList
                         .navigationTitle("Habits")
-                        .toolbar { addButton }
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarLeading) {
+                                NavigationLink(destination: AccountView(goals: [], habits: habits)) {
+                                    Image(systemName: "person.circle")
+                                        .font(.title2)
+                                }
+                            }
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                Button(action: { showingAddHabitForm = true }) {
+                                    Image(systemName: "plus")
+                                }
+                            }
+                        }
                 }
             }
         }

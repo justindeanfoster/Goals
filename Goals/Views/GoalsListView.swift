@@ -20,7 +20,19 @@ struct GoalsListView: View {
                 NavigationView {
                     goalsList
                         .navigationTitle("Goals")
-                        .toolbar { addButton }
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarLeading) {
+                                NavigationLink(destination: AccountView(goals: goals, habits: habits)) {
+                                    Image(systemName: "person.circle")
+                                        .font(.title2)
+                                }
+                            }
+                            ToolbarItem(placement: .navigationBarTrailing) {
+                                Button(action: { showAddGoalForm = true }) {
+                                    Image(systemName: "plus")
+                                }
+                            }
+                        }
                 }
             }
         }

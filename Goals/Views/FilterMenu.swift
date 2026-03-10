@@ -6,67 +6,77 @@ struct FilterMenu: View {
     let habits: [Habit]
     
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            // Goals Column
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 16) {
+            // Goals Section
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Goals")
                     .font(.headline)
-                    .padding(.bottom, 4)
+                    .foregroundColor(.primary)
                 
-                ForEach(goals) { goal in
-                    HStack {
-                        Image(systemName: viewModel.selectedGoals.contains(goal.id) ? "checkmark.square.fill" : "square")
-                            .foregroundColor(viewModel.selectedGoals.contains(goal.id) ? .blue : .gray)
-                        Text(goal.title)
-                            .lineLimit(1)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        if viewModel.selectedGoals.contains(goal.id) {
-                            viewModel.selectedGoals.remove(goal.id)
-                        } else {
-                            viewModel.selectedGoals.insert(goal.id)
-                        }
+                VStack(spacing: 8) {
+                    ForEach(goals) { goal in
+                        filterItemRow(
+                            title: goal.title,
+                            isSelected: viewModel.selectedGoals.contains(goal.id),
+                            onTap: {
+                                if viewModel.selectedGoals.contains(goal.id) {
+                                    viewModel.selectedGoals.remove(goal.id)
+                                } else {
+                                    viewModel.selectedGoals.insert(goal.id)
+                                }
+                            }
+                        )
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
             
             Divider()
             
-            // Habits Column
-            VStack(alignment: .leading, spacing: 8) {
+            // Habits Section
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Habits")
                     .font(.headline)
-                    .padding(.bottom, 4)
+                    .foregroundColor(.primary)
                 
-                ForEach(habits) { habit in
-                    HStack {
-                        Image(systemName: viewModel.selectedHabits.contains(habit.id) ? "checkmark.square.fill" : "square")
-                            .foregroundColor(viewModel.selectedHabits.contains(habit.id) ? .blue : .gray)
-                        Text(habit.title)
-                            .lineLimit(1)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        if viewModel.selectedHabits.contains(habit.id) {
-                            viewModel.selectedHabits.remove(habit.id)
-                        } else {
-                            viewModel.selectedHabits.insert(habit.id)
-                        }
+                VStack(spacing: 8) {
+                    ForEach(habits) { habit in
+                        filterItemRow(
+                            title: habit.title,
+                            isSelected: viewModel.selectedHabits.contains(habit.id),
+                            onTap: {
+                                if viewModel.selectedHabits.contains(habit.id) {
+                                    viewModel.selectedHabits.remove(habit.id)
+                                } else {
+                                    viewModel.selectedHabits.insert(habit.id)
+                                }
+                            }
+                        )
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
         }
         .padding()
-        .background(Color(.systemBackground))
-        .cornerRadius(10)
-        .shadow(radius: 5)
-        .frame(width: 300)
-        .fixedSize(horizontal: false, vertical: true)  // Only take up needed vertical space
-        .clipped()
-        .offset(x: -8) // Align to left edge
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    
+    private func filterItemRow(title: String, isSelected: Bool, onTap: @escaping () -> Void) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .font(.title3)
+                .foregroundColor(isSelected ? .blue : .gray)
+            
+            Text(title)
+                .font(.subheadline)
+                .foregroundColor(.primary)
+                .lineLimit(2)
+            
+            Spacer()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color(.systemGray6))
+        .cornerRadius(8)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTap)
     }
 }

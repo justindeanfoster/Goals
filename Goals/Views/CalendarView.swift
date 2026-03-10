@@ -18,20 +18,47 @@ struct CalendarView: View {
 
     var body: some View {
         NavigationView {
-            ZStack(alignment: .topLeading) {
-                ScrollView {
-                    VStack(spacing: 20) {
-                        calendarGridSection
-                        Divider().padding(.horizontal)
-                        combinedDateAndDeadlinesSection
-                    }
-                    .padding(.vertical)
+            ScrollView {
+                VStack(spacing: 20) {
+                    calendarGridSection
+                    Divider().padding(.horizontal)
+                    combinedDateAndDeadlinesSection
                 }
-                if showingFilter { filterOverlay }
+                .padding(.vertical)
+            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    NavigationLink(destination: AccountView(goals: goals, habits: habits)) {
+                        Image(systemName: "person.circle")
+                            .font(.title2)
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { withAnimation { showingFilter.toggle() } }) {
+                        Image(systemName: "line.3.horizontal.decrease.circle")
+                            .font(.title2)
+                            .foregroundColor(showingFilter ? .primary : .white)
+                    }
+                }
+            }
+            .sheet(isPresented: $showingFilter) {
+                FilterMenu(viewModel: calendarViewModel, goals: goals, habits: habits)
+                    .presentationDetents([.medium])
+                    .presentationDragIndicator(.visible)
             }
         }
         .background(Color(UIColor.systemBackground))
         .onAppear { calendarViewModel.initializeFilters(goals: goals, habits: habits) }
+    }
+    
+    private var filterButton: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarTrailing) {
+            Button(action: { withAnimation { showingFilter.toggle() } }) {
+                Image(systemName: "line.3.horizontal.decrease.circle")
+                    .font(.title2)
+                    .foregroundColor(showingFilter ? .primary : .white)
+            }
+        }
     }
 
     // MARK: - Sections
@@ -39,27 +66,24 @@ struct CalendarView: View {
     private var calendarGridSection: some View {
         VStack(spacing: 16) {
             // Top Controls Row
-            HStack {
-                Button(action: { withAnimation { showingFilter.toggle() } }) {
-                    Image(systemName: "line.3.horizontal.decrease.circle")
-                        .font(.title2)
-                        .foregroundColor(showingFilter ? .primary : .blue)
-                }
-                
-                Spacer()
-                
+            HStack(spacing: 12) {
                 // Month Navigation
+                Spacer()
+                Spacer()
                 Button(action: { calendarViewModel.moveMonth(by: -1) }) {
                     Image(systemName: "chevron.left")
                 }
+                
                 Spacer()
+                
                 Text(calendarViewModel.startOfMonth, formatter: monthYearFormatter)
                     .font(.headline)
+                
                 Spacer()
+                
                 Button(action: { calendarViewModel.moveMonth(by: 1) }) {
                     Image(systemName: "chevron.right")
                 }
-            
                 
                 Spacer()
                 
@@ -67,7 +91,8 @@ struct CalendarView: View {
                     calendarViewModel.selectedDate = Date()
                     calendarViewModel.currentMonth = Date()
                 }) {
-                    Text("Today").font(.headline)
+                    Image(systemName: "calendar")
+                        .font(.headline)
                 }
             }.padding(.top)
             Divider()
@@ -257,18 +282,6 @@ struct CalendarView: View {
                 return
             }
         }
-    }
-
-    private var filterOverlay: some View {
-        Color.black.opacity(0.1)
-            .ignoresSafeArea()
-            .onTapGesture { withAnimation { showingFilter = false } }
-            .overlay(
-                FilterMenu(viewModel: calendarViewModel, goals: goals, habits: habits)
-                    .padding(.top, 45)
-                    .padding(.leading, 10),
-                alignment: .topLeading
-            )
     }
 
     // MARK: - Helpers

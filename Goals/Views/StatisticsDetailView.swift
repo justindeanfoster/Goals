@@ -42,8 +42,8 @@ struct StatisticsDetailView: View {
             VStack(alignment: .leading, spacing: 20) {
                 titleSection
                 yearGridSection
-                statisticsSection
                 histogramSection
+                statisticsSection
                 pieChartsSection
             }
             .padding()
@@ -54,28 +54,15 @@ struct StatisticsDetailView: View {
     // MARK: - Sections
 
     private var titleSection: some View {
-        Group {
-            switch item {
-            case .goal(let goal):
-                NavigationLink(destination: GoalDetailView(goal: goal)) {
-                    titleContent
-                }
-            case .habit(let habit):
-                NavigationLink(destination: HabitDetailView(habit: habit)) {
-                    titleContent
-                }
-            case .all:
-                titleContent
-            }
-        }
-        .padding(.vertical, 5)
+        titleContent
+            .padding(.vertical, 5)
     }
     
     private var titleContent: some View {
         Text(item.title)
             .font(.title2)
             .bold()
-            .foregroundColor(item.isNavigable ? .blue : .primary)
+            .foregroundColor(.primary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -105,9 +92,33 @@ struct StatisticsDetailView: View {
     }
 
     private var statisticsSection: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            HStack {
-                Text("Statistics")
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+            switch selectedTimeRange {
+            case .year:
+                StatisticCardView(value: "\(getDaysWorkedInYear())", label: "Days Active This Year")
+                StatisticCardView(value: "\(getYearConsistencyRate())%", label: "Year Consistency Rate")
+            case .allTime:
+                StatisticCardView(value: "\(getAllTimeDaysWorked())", label: "Days Active (All Time)")
+                StatisticCardView(value: "\(getAllTimeConsistencyRate())%", label: "Overall Consistency")
+            default:
+                StatisticCardView(value: "\(getDaysWorked(for: selectedTimeRange))", label: "Days Active")
+                StatisticCardView(value: "\(getConsistencyRate(for: selectedTimeRange))%", label: "Consistency Rate")
+            }
+            
+            StatisticCardView(value: "\(getCurrentStreak())", label: "Current Streak")
+            StatisticCardView(value: "\(getLongestStreak())", label: "Longest Streak")
+            StatisticCardView(value: "\(getEntriesCount(for: selectedTimeRange))", label: "Total Entries")
+            if case .goal(let goal) = item {
+                StatisticCardView(value: "\(goal.daysRemaining)", label: "Days Remaining")
+            }
+        }
+        .padding()
+    }
+
+    private var histogramSection: some View {
+        VStack(alignment: .leading) {
+            HStack(alignment: .center, spacing: 12) {
+                Text("Frequency ")
                     .font(.headline)
                 Spacer()
                 Menu {
@@ -121,7 +132,7 @@ struct StatisticsDetailView: View {
                 } label: {
                     HStack {
                         Text(selectedTimeRange.description)
-                            .frame(width: 120, alignment: .leading) // Changed from .trailing to .leading
+                            .frame(width: 120, alignment: .leading)
                         Image(systemName: "chevron.down")
                             .font(.caption)
                     }
@@ -131,45 +142,8 @@ struct StatisticsDetailView: View {
                     .cornerRadius(8)
                 }
             }
-            .padding(.bottom, 5)
-            statisticsRows
-        }
-        .padding()
-        .background(Color(.systemGray6))
-        .cornerRadius(10)
-        .shadow(radius: 2, x: 0, y: 2)
-    }
-
-    private var statisticsRows: some View {
-        Group {
-            switch selectedTimeRange {
-            case .year:
-                StatRow(label: "Days Active This Year", value: "\(getDaysWorkedInYear())")
-                StatRow(label: "Year Consistency Rate", value: "\(getYearConsistencyRate())%")
-            case .allTime:
-                StatRow(label: "Days Active (All Time)", value: "\(getAllTimeDaysWorked())")
-                StatRow(label: "Overall Consistency", value: "\(getAllTimeConsistencyRate())%")
-            default:
-                StatRow(label: "Days Active", value: "\(getDaysWorked(for: selectedTimeRange))")
-                StatRow(label: "Consistency Rate", value: "\(getConsistencyRate(for: selectedTimeRange))%")
-            }
-            StatRow(label: "Current Streak", value: "\(getCurrentStreak()) days")
-            StatRow(label: "Longest Streak", value: "\(getLongestStreak()) days")
-            StatRow(label: "Total Entries", value: "\(getEntriesCount(for: selectedTimeRange))")
-            if case .goal(let goal) = item {
-                StatRow(label: "Days Remaining", value: "\(goal.daysRemaining)")
-            }
-        }
-    }
-
-    private var histogramSection: some View {
-        VStack(alignment: .leading) {
-            HStack(alignment: .center, spacing: 20) {
-                Text("Monthly Activity Distribution")
-                    .font(.headline)
-                    .padding(.horizontal)
-                Spacer()
-            }
+            .padding(.horizontal)
+            .padding(.top)
             HistogramView(
                 monthSections: calendarViewModel.getWeeklyHistogramData(
                     entries: getFilteredEntries(for: selectedTimeRange),

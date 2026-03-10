@@ -40,6 +40,13 @@ struct HistogramView: View {
     private let verticalPadding: CGFloat = 4  // Reduced from 8
     private let labelHeight: CGFloat = 40  // Added fixed height for labels
     
+    // Reverse chronological order (most recent first)
+    private var reversedMonthSections: [MonthSection] {
+        monthSections.reversed().map { section in
+            MonthSection(month: section.month, bins: section.bins.reversed())
+        }
+    }
+    
     private func calculateYAxisScale(maxValue: Int) -> (increment: Int, maxScale: Int) {
         let baseIncrements = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
         let targetSteps = 5
@@ -104,7 +111,7 @@ struct HistogramView: View {
                                 // Bars and labels
                                 VStack(alignment: .leading, spacing: 0) {
                                     HStack(alignment: .bottom, spacing: metrics.spacing) {
-                                        ForEach(monthSections, id: \.month) { section in
+                                        ForEach(reversedMonthSections, id: \.month) { section in
                                             ForEach(section.bins, id: \.weekNumber) { bin in
                                                 HistogramBarView(
                                                     bin: bin,
@@ -119,7 +126,7 @@ struct HistogramView: View {
                                     
                                     // Month labels with flat orientation
                                     HStack(alignment: .top, spacing: metrics.spacing) {
-                                        ForEach(monthSections, id: \.month) { section in
+                                        ForEach(reversedMonthSections, id: \.month) { section in
                                             Text(section.month)
                                                 .font(.caption)
                                                 .lineLimit(1)
@@ -138,9 +145,19 @@ struct HistogramView: View {
                         .simultaneousGesture(DragGesture())
                         .onChange(of: timeRange) { _, _ in
                             withAnimation {
-                                // Scroll to most recent data for shorter time ranges
-                                if timeRange != .allTime && timeRange != .year {
-                                    proxy.scrollTo(monthSections.last?.month, anchor: .trailing)
+                                // Scroll to most recent data (now at the end since reversed)
+                                if !reversedMonthSections.isEmpty {
+                                    proxy.scrollTo(reversedMonthSections.last?.month, anchor: .trailing)
+                                }
+                            }
+                        }
+                        .onAppear {
+                            // Auto-scroll to most recent data on first appearance
+                            if !reversedMonthSections.isEmpty {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                    withAnimation {
+                                        proxy.scrollTo(reversedMonthSections.last?.month, anchor: .trailing)
+                                    }
                                 }
                             }
                         }
