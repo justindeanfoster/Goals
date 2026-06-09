@@ -56,22 +56,30 @@ struct AddJournalEntryForm: View {
                 }
             }
             .navigationTitle("Add Journal Entry")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button("Done") {
-                    if (!newJournalEntry.isEmpty) {
-                        let entry = JournalEntry(timestamp: entryDate, text: newJournalEntry)
-                        if let goal = goal {
-                            goal.journalEntries.append(entry)
-                            for habit in selectedHabits {
+                ToolbarItem(placement: .principal) {
+                    Text("Add Journal Entry")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") {
+                        if !newJournalEntry.isEmpty {
+                            let entry = JournalEntry(timestamp: entryDate, text: newJournalEntry)
+                            if let goal = goal {
+                                goal.journalEntries.append(entry)
+                                for habit in selectedHabits {
+                                    habit.journalEntries.append(entry)
+                                }
+                            } else if let habit = habit {
                                 habit.journalEntries.append(entry)
                             }
-                        } else if let habit = habit {
-                            habit.journalEntries.append(entry)
+                            newJournalEntry = ""
+                            onCompletion?()
                         }
-                        newJournalEntry = ""
-                        onCompletion?()
+                        presentationMode.wrappedValue.dismiss()
                     }
-                    presentationMode.wrappedValue.dismiss()
                 }
             }
             .background(Color(UIColor.systemBackground))

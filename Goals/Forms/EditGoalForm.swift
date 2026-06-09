@@ -48,7 +48,13 @@ struct EditGoalForm: View {
                 }
             }
             .navigationTitle("Edit Goal")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Edit Goal")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
                         presentationMode.wrappedValue.dismiss()

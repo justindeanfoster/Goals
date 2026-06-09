@@ -51,7 +51,13 @@ struct AddHabitForm: View {
                 Text(errorMessage)
             }
             .navigationTitle("Add New Habit")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Add New Habit")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
                         presentationMode.wrappedValue.dismiss()

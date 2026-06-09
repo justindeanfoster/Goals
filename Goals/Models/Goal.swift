@@ -14,8 +14,10 @@ final class Goal {
     @Relationship(deleteRule: .cascade) 
     var journalEntries: [JournalEntry] = []
     
-    @Relationship(deleteRule: .cascade) 
+    @Relationship(deleteRule: .cascade)
     var habitRelations: [GoalHabitRelation] = []
+
+    var folder: Folder?
     
     var relatedHabits: [Habit] {
         habitRelations.compactMap { $0.habit }

@@ -32,6 +32,6 @@ struct ContentView: View {
 
 #Preview{
     ContentView()                
-    .modelContainer(for: [Goal.self, Habit.self, JournalEntry.self, GoalHabitRelation.self])
+    .modelContainer(for: [Goal.self, Habit.self, JournalEntry.self, Milestone.self, Folder.self])
 
 }

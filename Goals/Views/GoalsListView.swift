@@ -5,11 +5,15 @@ struct GoalsListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var goals: [Goal]
     @Query private var habits: [Habit]
+    @Query private var folders: [Folder]
     @State private var showAddGoalForm = false
+    @State private var showCreateFolderForm = false
     @State private var selectedGoal: Goal?
     @State private var showEditGoalForm = false
     @State private var goalToDelete: Goal?
     @State private var journalEntryTarget: JournalEntryTarget?
+    @State private var folderToEdit: Folder?
+    @State private var folderToDelete: Folder?
     var isEmbedded: Bool = false
 
     var body: some View {
@@ -20,7 +24,13 @@ struct GoalsListView: View {
                 NavigationView {
                     goalsList
                         .navigationTitle("Goals")
+                        .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
+                            ToolbarItem(placement: .principal) {
+                                Text("Goals")
+                                    .font(.title2)
+                                    .fontWeight(.bold)
+                            }
                             ToolbarItem(placement: .navigationBarLeading) {
                                 NavigationLink(destination: AccountView(goals: goals, habits: habits)) {
                                     Image(systemName: "person.circle")
@@ -28,7 +38,14 @@ struct GoalsListView: View {
                                 }
                             }
                             ToolbarItem(placement: .navigationBarTrailing) {
-                                Button(action: { showAddGoalForm = true }) {
+                                Menu {
+                                    Button(action: { showAddGoalForm = true }) {
+                                        Label("Add Goal", systemImage: "plus")
+                                    }
+                                    Button(action: { showCreateFolderForm = true }) {
+                                        Label("Create Folder", systemImage: "folder.badge.plus")
+                                    }
+                                } label: {
                                     Image(systemName: "plus")
                                 }
                             }
@@ -37,35 +54,105 @@ struct GoalsListView: View {
             }
         }
         .sheet(isPresented: $showAddGoalForm) { AddGoalForm() }
+        .sheet(isPresented: $showCreateFolderForm) { CreateFolderForm(folderType: .goals) }
         .sheet(item: $selectedGoal) { goal in EditGoalForm(goal: goal) }
+        .sheet(item: $folderToEdit) { folder in EditFolderForm(folder: folder) }
         .sheet(item: $journalEntryTarget) { target in
             journalEntrySheet(target: target)
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
         }
         .alert("Delete Goal", isPresented: .constant(goalToDelete != nil), actions: {
-            Button("Cancel", role: .cancel) {
-                goalToDelete = nil
-            }
+            Button("Cancel", role: .cancel) { goalToDelete = nil }
             Button("Delete", role: .destructive) {
-                if let goal = goalToDelete {
-                    safelyDeleteGoal(goal)
-                }
+                if let goal = goalToDelete { safelyDeleteGoal(goal) }
                 goalToDelete = nil
             }
         })
+        .confirmationDialog(
+            "Delete \"\(folderToDelete?.name ?? "Folder")\"",
+            isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Delete Folder Only", role: .destructive) {
+                if let folder = folderToDelete { modelContext.delete(folder) }
+                folderToDelete = nil
+            }
+            Button("Delete Folder and All Goals", role: .destructive) {
+                if let folder = folderToDelete { deleteFolderAndContents(folder) }
+                folderToDelete = nil
+            }
+            Button("Cancel", role: .cancel) { folderToDelete = nil }
+        } message: {
+            Text("\"Delete Folder Only\" moves its goals back to the main list.")
+        }
         .background(Color(UIColor.systemBackground))
     }
 
     private var goalsList: some View {
         ScrollView {
             VStack(spacing: 16) {
-                ForEach(goals) { goal in
+                let completedGoals = goals.filter { $0.isCompleted }
+                let activeGoals = goals.filter { !$0.isCompleted && $0.folder == nil }
+                let customFolders = folders.filter { $0.folderType == .goals }
+
+                // Folders grid
+                if !customFolders.isEmpty || !completedGoals.isEmpty {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
+                        ForEach(customFolders) { folder in
+                            NavigationLink(destination: FolderView(folder: folder)) {
+                                FolderCardView(
+                                    folderName: folder.name,
+                                    icon: folder.icon,
+                                    iconColor: colorFromString(folder.iconColor),
+                                    itemCount: folder.goals.count,
+                                    itemLabel: "goal"
+                                )
+                            }
+                            .contextMenu {
+                                Button { folderToEdit = folder } label: {
+                                    Label("Edit Folder", systemImage: "pencil")
+                                }
+                                Button(role: .destructive) { folderToDelete = folder } label: {
+                                    Label("Delete Folder", systemImage: "trash")
+                                }
+                            }
+                        }
+                        if !completedGoals.isEmpty {
+                            NavigationLink(destination: CompletedGoalsView(completedGoals: completedGoals)) {
+                                FolderCardView(
+                                    folderName: "Completed Goals",
+                                    icon: "folder.fill",
+                                    iconColor: .green,
+                                    itemCount: completedGoals.count,
+                                    itemLabel: "goal"
+                                )
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
+                }
+
+                // Show unassigned active goals
+                ForEach(activeGoals) { goal in
                     goalRow(goal)
                         .padding(.horizontal)
                 }
             }
             .padding(.vertical)
+        }
+    }
+    
+    private func colorFromString(_ colorString: String) -> Color {
+        switch colorString.lowercased() {
+        case "red": return .red
+        case "orange": return .orange
+        case "yellow": return .yellow
+        case "green": return .green
+        case "blue": return .blue
+        case "purple": return .purple
+        case "pink": return .pink
+        default: return .orange
         }
     }
 
@@ -157,6 +244,12 @@ struct GoalsListView: View {
             modelContext.delete(relation)
         }
         modelContext.delete(goal)
+    }
+
+    private func deleteFolderAndContents(_ folder: Folder) {
+        let goalsSnapshot = folder.goals
+        for goal in goalsSnapshot { safelyDeleteGoal(goal) }
+        modelContext.delete(folder)
     }
 }
 

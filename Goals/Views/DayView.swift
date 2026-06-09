@@ -95,7 +95,13 @@ struct DayView: View {
                 }
             }
             .navigationTitle(date.formatted(date: .complete, time: .omitted))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(date.formatted(date: .complete, time: .omitted))
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
                         showingAddJournalEntryForm = true
