@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0C298EC62F36D9D5006699F3 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C298EC52F36D9D5006699F3 /* AccountView.swift */; };
 		0C9717C32DBC4FAA0072B569 /* EditGoalForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9717AD2DBC4FAA0072B569 /* EditGoalForm.swift */; };
 		0C9717C42DBC4FAA0072B569 /* GoalHabitRelation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9717B22DBC4FAA0072B569 /* GoalHabitRelation.swift */; };
 		0C9717C52DBC4FAA0072B569 /* StatisticsSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9717A62DBC4FAA0072B569 /* StatisticsSectionView.swift */; };
@@ -46,6 +47,13 @@
 		0CAD69962DDA631000014F93 /* CombinedTrackerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CAD69952DDA631000014F93 /* CombinedTrackerView.swift */; };
 		0CAD69982DDBDF4700014F93 /* CalendarHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CAD69972DDBDF4700014F93 /* CalendarHeaderView.swift */; };
 		0CAD699A2DDBE5DE00014F93 /* GeneralStatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CAD69992DDBE5DE00014F93 /* GeneralStatisticsView.swift */; };
+		0CD3724B2FD88EB100AB8E5B /* EditFolderForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CD3724A2FD88EB100AB8E5B /* EditFolderForm.swift */; };
+		0CDF50422F5FBDC500F2FC9B /* StatisticCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CDF50412F5FBDC500F2FC9B /* StatisticCardView.swift */; };
+		0CDF50442F5FC23800F2FC9B /* CompletedGoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CDF50432F5FC23800F2FC9B /* CompletedGoalsView.swift */; };
+		0CDF50472F806A5A00F2FC9B /* FolderCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CDF50462F806A5A00F2FC9B /* FolderCardView.swift */; };
+		0CDF50492F806A7A00F2FC9B /* Folder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CDF50482F806A7A00F2FC9B /* Folder.swift */; };
+		0CDF504B2F806A8800F2FC9B /* FolderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CDF504A2F806A8800F2FC9B /* FolderView.swift */; };
+		0CDF504D2F806CA500F2FC9B /* CreateFolderForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CDF504C2F806CA500F2FC9B /* CreateFolderForm.swift */; };
 		0CEEA9542EA56E16008704A8 /* AddMilestoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEEA9532EA56E16008704A8 /* AddMilestoneView.swift */; };
 		0CEEA95C2EA57323008704A8 /* CompactMonthGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEEA95B2EA57323008704A8 /* CompactMonthGridView.swift */; };
 		0CEEA95F2EA57330008704A8 /* DetailSectionHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEEA95E2EA57330008704A8 /* DetailSectionHeader.swift */; };
@@ -58,6 +66,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0C298EC52F36D9D5006699F3 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		0C5792C62D48414F00DB774D /* GoalsApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoalsApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0C9717A42DBC4FAA0072B569 /* CalendarSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSectionView.swift; sourceTree = "<group>"; };
 		0C9717A52DBC4FAA0072B569 /* JournalEntriesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntriesListView.swift; sourceTree = "<group>"; };
@@ -97,6 +106,13 @@
 		0CAD69952DDA631000014F93 /* CombinedTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombinedTrackerView.swift; sourceTree = "<group>"; };
 		0CAD69972DDBDF4700014F93 /* CalendarHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarHeaderView.swift; sourceTree = "<group>"; };
 		0CAD69992DDBE5DE00014F93 /* GeneralStatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralStatisticsView.swift; sourceTree = "<group>"; };
+		0CD3724A2FD88EB100AB8E5B /* EditFolderForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditFolderForm.swift; sourceTree = "<group>"; };
+		0CDF50412F5FBDC500F2FC9B /* StatisticCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticCardView.swift; sourceTree = "<group>"; };
+		0CDF50432F5FC23800F2FC9B /* CompletedGoalsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletedGoalsView.swift; sourceTree = "<group>"; };
+		0CDF50462F806A5A00F2FC9B /* FolderCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderCardView.swift; sourceTree = "<group>"; };
+		0CDF50482F806A7A00F2FC9B /* Folder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Folder.swift; sourceTree = "<group>"; };
+		0CDF504A2F806A8800F2FC9B /* FolderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderView.swift; sourceTree = "<group>"; };
+		0CDF504C2F806CA500F2FC9B /* CreateFolderForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateFolderForm.swift; sourceTree = "<group>"; };
 		0CEEA9532EA56E16008704A8 /* AddMilestoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddMilestoneView.swift; sourceTree = "<group>"; };
 		0CEEA95B2EA57323008704A8 /* CompactMonthGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactMonthGridView.swift; sourceTree = "<group>"; };
 		0CEEA95D2EA57330008704A8 /* CalendarGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarGridView.swift; sourceTree = "<group>"; };
@@ -130,6 +146,8 @@
 		0C9717A92DBC4FAA0072B569 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				0CDF50462F806A5A00F2FC9B /* FolderCardView.swift */,
+				0CDF50412F5FBDC500F2FC9B /* StatisticCardView.swift */,
 				0CEEA9612EA57550008704A8 /* HalfYearGridView.swift */,
 				0CEEA95D2EA57330008704A8 /* CalendarGridView.swift */,
 				0CEEA95E2EA57330008704A8 /* DetailSectionHeader.swift */,
@@ -155,6 +173,8 @@
 		0C9717B02DBC4FAA0072B569 /* Forms */ = {
 			isa = PBXGroup;
 			children = (
+				0CD3724A2FD88EB100AB8E5B /* EditFolderForm.swift */,
+				0CDF504C2F806CA500F2FC9B /* CreateFolderForm.swift */,
 				0CEEA9532EA56E16008704A8 /* AddMilestoneView.swift */,
 				0CAD698E2DD8194C00014F93 /* EditMilestoneView.swift */,
 				0C9717AA2DBC4FAA0072B569 /* AddGoalForm.swift */,
@@ -170,6 +190,7 @@
 		0C9717B62DBC4FAA0072B569 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				0CDF50482F806A7A00F2FC9B /* Folder.swift */,
 				0CAD697A2DC6FC5A00014F93 /* Milestone.swift */,
 				0C9717B12DBC4FAA0072B569 /* Goal.swift */,
 				0C9717B22DBC4FAA0072B569 /* GoalHabitRelation.swift */,
@@ -190,6 +211,9 @@
 		0C9717C22DBC4FAA0072B569 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				0CDF504A2F806A8800F2FC9B /* FolderView.swift */,
+				0CDF50432F5FC23800F2FC9B /* CompletedGoalsView.swift */,
+				0C298EC52F36D9D5006699F3 /* AccountView.swift */,
 				0CAD69952DDA631000014F93 /* CombinedTrackerView.swift */,
 				0C9717E02DC2F62D0072B569 /* StatisticsDetailView.swift */,
 				0C9717B92DBC4FAA0072B569 /* CalendarView.swift */,
@@ -368,6 +392,7 @@
 				0C9717C42DBC4FAA0072B569 /* GoalHabitRelation.swift in Sources */,
 				0C9717C52DBC4FAA0072B569 /* StatisticsSectionView.swift in Sources */,
 				0C9717C62DBC4FAA0072B569 /* CalendarView.swift in Sources */,
+				0C298EC62F36D9D5006699F3 /* AccountView.swift in Sources */,
 				0C9717C72DBC4FAA0072B569 /* CalendarViewModel.swift in Sources */,
 				0CEEA9542EA56E16008704A8 /* AddMilestoneView.swift in Sources */,
 				0CEEA95F2EA57330008704A8 /* DetailSectionHeader.swift in Sources */,
@@ -376,6 +401,9 @@
 				0C9717C92DBC4FAA0072B569 /* FilterMenu.swift in Sources */,
 				0C9717CA2DBC4FAA0072B569 /* Habit.swift in Sources */,
 				0C9717CC2DBC4FAA0072B569 /* GoalDetailView.swift in Sources */,
+				0CDF504B2F806A8800F2FC9B /* FolderView.swift in Sources */,
+				0CDF50472F806A5A00F2FC9B /* FolderCardView.swift in Sources */,
+				0CDF50442F5FC23800F2FC9B /* CompletedGoalsView.swift in Sources */,
 				0C9717CD2DBC4FAA0072B569 /* JournalEntriesListView.swift in Sources */,
 				0C9717CE2DBC4FAA0072B569 /* YearGridView.swift in Sources */,
 				0CAD698D2DD5969C00014F93 /* MonthGridView.swift in Sources */,
@@ -385,9 +413,11 @@
 				0C9717E12DC2F62D0072B569 /* StatisticsDetailView.swift in Sources */,
 				0C9717D02DBC4FAA0072B569 /* AddGoalForm.swift in Sources */,
 				0C9717D12DBC4FAA0072B569 /* CalendarSectionView.swift in Sources */,
+				0CDF504D2F806CA500F2FC9B /* CreateFolderForm.swift in Sources */,
 				0CEEA9622EA57550008704A8 /* HalfYearGridView.swift in Sources */,
 				0C9717D22DBC4FAA0072B569 /* EditJournalEntryView.swift in Sources */,
 				0CAD69982DDBDF4700014F93 /* CalendarHeaderView.swift in Sources */,
+				0CDF50492F806A7A00F2FC9B /* Folder.swift in Sources */,
 				0C9717D32DBC4FAA0072B569 /* DayView.swift in Sources */,
 				0C9717D42DBC4FAA0072B569 /* JournalEntry.swift in Sources */,
 				0C9717D52DBC4FAA0072B569 /* AddHabitForm.swift in Sources */,
@@ -397,6 +427,7 @@
 				0C9717D82DBC4FAA0072B569 /* EditHabitForm.swift in Sources */,
 				0CAD697B2DC6FC5A00014F93 /* Milestone.swift in Sources */,
 				0C9717DA2DBC4FAA0072B569 /* GoalsListView.swift in Sources */,
+				0CDF50422F5FBDC500F2FC9B /* StatisticCardView.swift in Sources */,
 				0CAD698F2DD8194C00014F93 /* EditMilestoneView.swift in Sources */,
 				0CAD697D2DC6FDA800014F93 /* WeekRangeView.swift in Sources */,
 				0CAD697F2DC706F800014F93 /* CollapsibleSectionView.swift in Sources */,
@@ -404,6 +435,7 @@
 				0CAD698B2DD58C4100014F93 /* CalendarDayCell.swift in Sources */,
 				0C9717DC2DBC4FAA0072B569 /* HabitsListView.swift in Sources */,
 				0C9717DD2DBC4FAA0072B569 /* StatisticsListView.swift in Sources */,
+				0CD3724B2FD88EB100AB8E5B /* EditFolderForm.swift in Sources */,
 				0CAD69772DC522C100014F93 /* HistogramView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

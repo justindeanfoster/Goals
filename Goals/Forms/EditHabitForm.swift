@@ -33,7 +33,13 @@ struct EditHabitForm: View {
 
             }
             .navigationTitle("Edit Habit")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Edit Habit")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
                         presentationMode.wrappedValue.dismiss()

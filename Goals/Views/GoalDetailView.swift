@@ -102,7 +102,7 @@ struct GoalDetailView: View {
                             Label("Add Journal Entry", systemImage: "note.text.badge.plus")
                         }
                         Button(action: { showingAddMilestoneForm = true }) {
-                            Label("Add Milestone", systemImage: "flag.badge.checkmark")
+                            Label("Add Milestone", systemImage: "flag.fill")
                         }
                     } label: {
                         Image(systemName: "plus")

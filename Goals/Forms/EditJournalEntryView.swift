@@ -36,7 +36,13 @@ struct EditJournalEntryView: View {
                 }
             }
             .navigationTitle("Edit Journal Entry")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Edit Journal Entry")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
                         dismiss()
