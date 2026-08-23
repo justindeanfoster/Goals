@@ -17,24 +17,11 @@ struct GeneralStatisticsView: View {
     }
     
     private var totalDaysWorked: Int {
-        Set(allEntries.map { Calendar.current.startOfDay(for: $0) }).count
+        JournalAnalytics.daysWorked(allEntries)
     }
-    
+
     private var currentStreak: Int {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
-        let uniqueDates = Set(allEntries.map { calendar.startOfDay(for: $0) }).sorted(by: >)
-        guard let mostRecentEntry = uniqueDates.first else { return 0 }
-        if mostRecentEntry < yesterday { return 0 }
-        
-        var streak = 0
-        var currentDate = mostRecentEntry
-        while uniqueDates.contains(currentDate) {
-            streak += 1
-            currentDate = calendar.date(byAdding: .day, value: -1, to: currentDate)!
-        }
-        return streak
+        JournalAnalytics.currentStreak(allEntries)
     }
     
     var body: some View {
@@ -90,19 +77,15 @@ struct GeneralStatisticsView: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Color.blue.opacity(0.1))
-                        .cornerRadius(8)
+                        .glassEffect(.regular.tint(Theme.accent.opacity(0.3)), in: RoundedRectangle(cornerRadius: Theme.cellCornerRadius))
                     }
                 }
             }
             .padding(.horizontal, 8)
         }
-        .padding()
-        .background(Color(.systemGray6))
-        .cornerRadius(10)
-        .shadow(radius: 2, x: 0, y: 2)
+        .cardStyle()
     }
-    
+
     private func statisticCard(title: String, value: String, subtitle: String) -> some View {
         VStack(alignment: .leading) {
             Text(title)

@@ -81,7 +81,7 @@ struct FolderView: View {
                     if goal.isCompleted {
                         Spacer()
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.green)
+                            .foregroundColor(Theme.success)
                     }
                 }
                 HStack {
@@ -101,20 +101,17 @@ struct FolderView: View {
                             habit.journalEntries.contains(where: { Calendar.current.isDate($0.timestamp, inSameDayAs: date) })
                         })
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(hasDirectEntry || hasHabitEntry ? Color.green : Color.gray)
+                            .fill(hasDirectEntry || hasHabitEntry ? Theme.success : Theme.inactive)
                             .frame(width: 10, height: 10)
                     }
                 }
                 .padding(.top, 4)
             }
-            .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemGray6))
-            .cornerRadius(10)
-            .shadow(radius: 2, x: 0, y: 2)
+            .cardStyle()
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(goal.isCompleted ? Color.green : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: Theme.cardCornerRadius)
+                    .stroke(goal.isCompleted ? Theme.success : Color.clear, lineWidth: 2)
             )
         }
         .contextMenu {
@@ -139,17 +136,14 @@ struct FolderView: View {
                     ForEach(0..<7, id: \.self) { dayOffset in
                         let date = Calendar.current.date(byAdding: .day, value: dayOffset, to: currentWeekStart)!
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(habit.journalEntries.contains(where: { Calendar.current.isDate($0.timestamp, inSameDayAs: date) }) ? Color.green : Color.gray)
+                            .fill(habit.journalEntries.contains(where: { Calendar.current.isDate($0.timestamp, inSameDayAs: date) }) ? Theme.success : Theme.inactive)
                             .frame(width: 6, height: 6)
                     }
                 }
                 .padding(.top, 4)
             }
-            .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemGray6))
-            .cornerRadius(10)
-            .shadow(radius: 2, x: 0, y: 2)
+            .cardStyle()
         }
         .contextMenu {
             Button { journalEntryTarget = .habit(habit) } label: { Label("Add Journal Entry", systemImage: "square.and.pencil") }

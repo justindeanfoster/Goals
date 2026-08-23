@@ -19,10 +19,8 @@ struct CollapsibleSectionView: View {
             if isExpanded {
                 Text(content)
                     .font(.subheadline)
-                    .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(8)
+                    .cellStyle()
             }
         }
     }

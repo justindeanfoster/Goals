@@ -2,7 +2,6 @@ import SwiftUI
 import SwiftData
 
 struct AddGoalForm: View {
-    @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     
@@ -19,7 +18,7 @@ struct AddGoalForm: View {
     @State private var errorMessage: String = ""
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section(header: Text("Goal Details")) {
                     TextField("Goal Title", text: $title)
@@ -69,7 +68,7 @@ struct AddGoalForm: View {
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
-                        presentationMode.wrappedValue.dismiss()
+                        dismiss()
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {

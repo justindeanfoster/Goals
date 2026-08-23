@@ -37,9 +37,7 @@ struct CalendarSectionView: View {
                 }
                 .animation(.easeInOut(duration: 0.2), value: showCalendar)
             }
-            .padding()
-            .background(Color(.systemGray6))
-            .cornerRadius(10)
+            .cellStyle(cornerRadius: Theme.cardCornerRadius)
             .onTapGesture {
                 withAnimation {
                     showCalendar.toggle()
