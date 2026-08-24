@@ -47,14 +47,33 @@ struct GoalDetailView: View {
                         calendarSection
                         
                         // Tab Navigation
-                        SegmentedTabBar(
-                            items: [
-                                SegmentedTabBarItem(0, title: "Notes"),
-                                SegmentedTabBarItem(1, title: "Milestones"),
-                                SegmentedTabBarItem(2, title: "Journal")
-                            ],
-                            selection: $selectedTab
-                        )
+                        HStack(spacing: 0) {
+                            TabButton(
+                                title: "Notes",
+                                isSelected: selectedTab == 0,
+                                position: .left
+                            ) {
+                                selectedTab = 0
+                            }
+                            
+                            TabButton(
+                                title: "Milestones",
+                                isSelected: selectedTab == 1,
+                                position: .middle
+                            ) {
+                                selectedTab = 1
+                            }
+                            
+                            TabButton(
+                                title: "Journal",
+                                isSelected: selectedTab == 2,
+                                position: .right
+                            ) {
+                                selectedTab = 2
+                            }
+                        }
+                        .background(Color(.systemGray6))
+                        .cornerRadius(8)
                         .padding()
                         
                         // Tab Content
@@ -90,14 +109,16 @@ struct GoalDetailView: View {
                             .font(.title)
                             .foregroundColor(.white)
                             .frame(width: 56, height: 56)
-                            .glassEffect(.regular.tint(Theme.accent).interactive(), in: .circle)
+                            .background(Color.blue)
+                            .clipShape(Circle())
+                            .shadow(radius: 4)
                     }
                     .padding()
                 }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarItems(trailing: DetailMenuButton(onEdit: { showingEditForm = true }))
+        .navigationBarItems(trailing: menuButton)
         .sheet(isPresented: $showingAddJournalEntryForm) { addJournalEntrySheet }
         .sheet(isPresented: $showingEditForm) { editGoalSheet }
         .sheet(isPresented: $showingAddMilestoneForm) {
@@ -118,8 +139,26 @@ struct GoalDetailView: View {
 
     // MARK: - Sections
 
+    private var menuButton: some View {
+        Menu {
+            Button(action: { showingEditForm = true }) {
+                Label("Edit", systemImage: "pencil")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle.fill")
+                .font(.title2)
+                .foregroundColor(.blue)
+        }
+    }
+
     private var headerSection: some View {
-        DetailHeaderView(title: goal.title)
+        HStack {
+            Text(goal.title)
+                .font(.largeTitle)
+                .bold()
+            Spacer()
+        }
+        .padding()
     }
 
     private var calendarSection: some View {
@@ -171,8 +210,11 @@ struct GoalDetailView: View {
                         StatisticRow(label: "Total Journal Entries:", value: "\(allJournalEntries.count)")
                     ])
                 }
+                .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle()
+                .background(Color(.systemGray6))
+                .cornerRadius(10)
+                .shadow(radius: 2, x: 0, y: 2)
             }
             .buttonStyle(PlainButtonStyle())
             
@@ -310,4 +352,39 @@ struct GoalDetailView: View {
     }
 }
 
+private struct TabButton: View {
+    let title: String
+    let isSelected: Bool
+    let position: Position
+    let action: () -> Void
+    
+    enum Position {
+        case left, middle, right
+        
+        var corners: UIRectCorner {
+            switch self {
+            case .left: return [.topLeft, .bottomLeft]
+            case .middle: return []
+            case .right: return [.topRight, .bottomRight]
+            }
+        }
+    }
+    
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(isSelected ? Color.blue.opacity(0.15) : Color.clear)
+                .foregroundColor(isSelected ? .blue : .secondary)
+                .cornerRadius(8, corners: position.corners)
+        }
+    }
+}
+
+private var monthYearFormatter: DateFormatter {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "MMMM yyyy"
+    return formatter
+}
 

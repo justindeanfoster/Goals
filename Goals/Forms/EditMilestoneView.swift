@@ -16,7 +16,7 @@ struct EditMilestoneView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     TextField("Milestone text", text: $editedText)

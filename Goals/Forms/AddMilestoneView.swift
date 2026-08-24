@@ -11,7 +11,7 @@ struct AddMilestoneView: View {
     @State private var completionCriteria: Bool = false
     
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     TextField("Milestone text", text: $text)

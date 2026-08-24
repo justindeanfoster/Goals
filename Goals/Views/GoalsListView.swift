@@ -21,7 +21,7 @@ struct GoalsListView: View {
             if isEmbedded {
                 goalsList
             } else {
-                NavigationStack {
+                NavigationView {
                     goalsList
                         .navigationTitle("Goals")
                         .navigationBarTitleDisplayMode(.inline)
@@ -168,7 +168,7 @@ struct GoalsListView: View {
                     if goal.isCompleted {
                         Spacer()
                         Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(Theme.success)
+                            .foregroundColor(.green)
                     }
                 }
                 HStack {
@@ -188,17 +188,20 @@ struct GoalsListView: View {
                             habit.journalEntries.contains(where: { Calendar.current.isDate($0.timestamp, inSameDayAs: date) })
                         })
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(hasDirectEntry || hasHabitEntry ? Theme.success : Theme.inactive)
+                            .fill(hasDirectEntry || hasHabitEntry ? Color.green : Color.gray)
                             .frame(width: 10, height: 10)
                     }
                 }
                 .padding(.top, 4)
             }
+            .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle()
+            .background(Color(.systemGray6))
+            .cornerRadius(10)
+            .shadow(radius: 2, x: 0, y: 2)
             .overlay(
-                RoundedRectangle(cornerRadius: Theme.cardCornerRadius)
-                    .stroke(goal.isCompleted ? Theme.success : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(goal.isCompleted ? Color.green : Color.clear, lineWidth: 2)
             )
         }
         .contextMenu {

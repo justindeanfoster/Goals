@@ -18,7 +18,7 @@ struct DayView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Group {
                 if entries.isEmpty && getMilestonesForDate(date).isEmpty && !hasDeadlinesForDate(date) {
                     VStack {
@@ -43,7 +43,7 @@ struct DayView: View {
                                             .bold()
                                         Text("Goal Deadline")
                                             .font(.caption)
-                                            .foregroundColor(Theme.alert)
+                                            .foregroundColor(.red)
                                     }
                                 }
                             }

@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct CalendarView: View {
+    @Environment(\.managedObjectContext) private var context
     @StateObject private var calendarViewModel = CalendarViewModel()
     @Query var goals: [Goal]
     @Query var habits: [Habit]
@@ -16,7 +17,7 @@ struct CalendarView: View {
     @State private var showingFilter = false
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             ScrollView {
                 VStack(spacing: 20) {
                     calendarGridSection
@@ -119,7 +120,10 @@ struct CalendarView: View {
                 }
             }
         }
-        .cardStyle()
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
+        .shadow(radius: 2, x: 0, y: 2)
         .padding(.horizontal)
         .gesture(
             DragGesture()
@@ -180,8 +184,11 @@ struct CalendarView: View {
                             .bold()
                             .foregroundColor(.primary)
                     }
+                    .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardStyle()
+                    .background(Color(.systemGray6))
+                    .cornerRadius(10)
+                    .shadow(radius: 2, x: 0, y: 2)
                 }
                 .padding(.horizontal)
             }
@@ -214,8 +221,11 @@ struct CalendarView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                         }
+                        .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .cardStyle()
+                        .background(Color(.systemGray6))
+                        .cornerRadius(10)
+                        .shadow(radius: 2, x: 0, y: 2)
                     }
                     .padding(.horizontal)
                 }
@@ -239,8 +249,11 @@ struct CalendarView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
+                    .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardStyle()
+                    .background(Color(.systemGray6))
+                    .cornerRadius(10)
+                    .shadow(radius: 2, x: 0, y: 2)
                     .padding(.horizontal)
                 }
             }

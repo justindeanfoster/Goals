@@ -63,7 +63,8 @@ struct MilestoneListView: View {
                         .buttonStyle(PlainButtonStyle())
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .cellBackground()
+                        .background(Color(.systemGray6))
+                        .cornerRadius(8)
                         .contextMenu {
                             Button {
                                 selectedMilestone = milestone

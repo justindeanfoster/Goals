@@ -10,7 +10,7 @@ import SwiftData
 
 struct AddHabitForm: View {
     
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) var presentationMode
     @Environment(\.modelContext) private var modelContext
 
     @State private var title: String = ""
@@ -22,7 +22,7 @@ struct AddHabitForm: View {
     @State private var errorMessage: String = ""
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section(header: Text("Goal Details")) {
                     TextField("Habit Title", text: $title)
@@ -60,7 +60,7 @@ struct AddHabitForm: View {
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
-                        dismiss()
+                        presentationMode.wrappedValue.dismiss()
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -72,7 +72,7 @@ struct AddHabitForm: View {
                                 let newHabit = Habit(title: title, milestones: milestones, notes: notes)
                                 modelContext.insert(newHabit)
                                 try modelContext.save()
-                                dismiss()
+                                presentationMode.wrappedValue.dismiss()
                             } catch {
                                 errorMessage = "Failed to save: \(error.localizedDescription)"
                                 showError = true

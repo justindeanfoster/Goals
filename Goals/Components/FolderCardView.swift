@@ -22,8 +22,11 @@ struct FolderCardView: View {
                 .font(.caption)
                 .foregroundColor(.gray)
         }
+        .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle()
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
+        .shadow(radius: 2, x: 0, y: 2)
     }
 }
 

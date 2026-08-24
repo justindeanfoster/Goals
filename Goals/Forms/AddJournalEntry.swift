@@ -8,7 +8,7 @@ struct AddJournalEntryForm: View {
     @State private var newJournalEntry: String = ""
     @State private var entryDate: Date
     @State private var selectedHabits: [Habit] = []
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) var presentationMode
     
     init(goal: Goal?, habit: Habit?, initialDate: Date = Date(), onCompletion: (() -> Void)? = nil) {
         self.goal = goal
@@ -18,7 +18,7 @@ struct AddJournalEntryForm: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     HStack {
@@ -78,7 +78,7 @@ struct AddJournalEntryForm: View {
                             newJournalEntry = ""
                             onCompletion?()
                         }
-                        dismiss()
+                        presentationMode.wrappedValue.dismiss()
                     }
                 }
             }

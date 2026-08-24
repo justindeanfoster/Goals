@@ -3,7 +3,7 @@ import SwiftData
 
 struct EditHabitForm: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) var presentationMode
 
     let habit: Habit
     
@@ -20,7 +20,7 @@ struct EditHabitForm: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section(header: Text("Habit Details")) {
                     TextField("Habit Title", text: $title)
@@ -42,7 +42,7 @@ struct EditHabitForm: View {
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
-                        dismiss()
+                        presentationMode.wrappedValue.dismiss()
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -59,6 +59,6 @@ struct EditHabitForm: View {
         habit.milestones = milestones  // Direct assignment since types match
         habit.notes = notes
         try? modelContext.save()
-        dismiss()
+        presentationMode.wrappedValue.dismiss()
     }
 }

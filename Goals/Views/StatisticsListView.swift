@@ -32,12 +32,29 @@ struct StatisticsListView: View {
         return goalEntries + habitEntries
     }
     
-    private var allTimestamps: [Date] {
-        goals.flatMap { $0.journalEntries.map { $0.timestamp } } + habits.flatMap { $0.journalEntries.map { $0.timestamp } }
-    }
-
     private var longestStreak: Int {
-        JournalAnalytics.longestStreak(allTimestamps)
+        let allTimestamps = (goals.flatMap { $0.journalEntries.map { $0.timestamp } }) + (habits.flatMap { $0.journalEntries.map { $0.timestamp } })
+        guard !allTimestamps.isEmpty else { return 0 }
+
+        let calendar = Calendar.current
+        let uniqueDates = Set(allTimestamps.map { calendar.startOfDay(for: $0) }).sorted()
+
+        var longest = 0
+        var current = 0
+        var previousDate: Date?
+
+        for date in uniqueDates {
+            if let prev = previousDate, calendar.isDate(date, inSameDayAs: calendar.date(byAdding: .day, value: 1, to: prev)!) {
+                current += 1
+            } else {
+                current = 1
+            }
+            if current > longest {
+                longest = current
+            }
+            previousDate = date
+        }
+        return longest
     }
     
     private var overallMilestoneCompletionRate: Int {
@@ -51,7 +68,19 @@ struct StatisticsListView: View {
     }
     
     private var mostProductiveDay: String {
-        JournalAnalytics.mostProductiveWeekday(allTimestamps)
+        let allTimestamps = (goals.flatMap { $0.journalEntries.map { $0.timestamp } }) + (habits.flatMap { $0.journalEntries.map { $0.timestamp } })
+        guard !allTimestamps.isEmpty else { return "N/A" }
+
+        let calendar = Calendar.current
+        let weekdays = allTimestamps.map { calendar.component(.weekday, from: $0) }
+        
+        let counts = weekdays.reduce(into: [:]) { $0[$1, default: 0] += 1 }
+        
+        if let (weekday, _) = counts.max(by: { $0.value < $1.value }) {
+            return calendar.weekdaySymbols[weekday - 1]
+        }
+        
+        return "N/A"
     }
     
     enum Tab {
@@ -59,17 +88,39 @@ struct StatisticsListView: View {
     }
     
     var body: some View {
-        NavigationStack {
+        NavigationView {
             VStack(spacing: 0) {
                 // Tab Selection
-                SegmentedTabBar(
-                    items: [
-                        SegmentedTabBarItem(Tab.goals, title: "Goals", icon: "target"),
-                        SegmentedTabBarItem(Tab.hog, title: "HoG", icon: "checkmark.circle"),
-                        SegmentedTabBarItem(Tab.habits, title: "Habits", icon: "repeat")
-                    ],
-                    selection: $selectedTab
-                )
+                HStack(spacing: 0) {
+                    TabButton(
+                        title: "Goals",
+                        icon: "target",
+                        isSelected: selectedTab == .goals,
+                        position: .left
+                    ) {
+                        selectedTab = .goals
+                    }
+                    
+                    TabButton(
+                        title: "HoG",
+                        icon: "checkmark.circle",
+                        isSelected: selectedTab == .hog,
+                        position: .middle
+                    ) {
+                        selectedTab = .hog
+                    }
+                    
+                    TabButton(
+                        title: "Habits",
+                        icon: "repeat",
+                        isSelected: selectedTab == .habits,
+                        position: .right
+                    ) {
+                        selectedTab = .habits
+                    }
+                }
+                .background(Color(.systemGray6))
+                .cornerRadius(8)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
                 
@@ -148,47 +199,37 @@ struct StatisticsListView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .cardStyle()
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
+        .shadow(radius: 1)
     }
     
     private func statisticsCard(for goal: Goal) -> some View {
-        let gridEntries = Array(Set(goal.journalEntries.map { $0.timestamp } + goal.relatedHabits.flatMap { $0.journalEntries.map { $0.timestamp } }))
-        return statisticsCard(
+        statisticsCard(
             title: goal.title,
-            percent: consistencyPercent(daysWorked: goal.daysWorked, entries: gridEntries),
+            percent: Int((Double(goal.daysWorked) / 365.0) * 100),
             days: goal.daysWorked,
-            gridEntries: gridEntries,
+            gridEntries: Array(Set(goal.journalEntries.map { $0.timestamp } + goal.relatedHabits.flatMap { $0.journalEntries.map { $0.timestamp } })),
             destination: StatisticsDetailView(item: .goal(goal)),
-            itemType: "Goal",
-            isCompleted: goal.isCompleted
+            itemType: "Goal"
         )
         .padding(.horizontal)
     }
-
+    
     private func statisticsCard(for habit: Habit) -> some View {
-        let gridEntries = habit.journalEntries.map { $0.timestamp }
-        return statisticsCard(
+        statisticsCard(
             title: habit.title,
-            percent: consistencyPercent(daysWorked: habit.daysWorked, entries: gridEntries),
+            percent: Int((Double(habit.daysWorked) / 365.0) * 100),
             days: habit.daysWorked,
-            gridEntries: gridEntries,
+            gridEntries: habit.journalEntries.map { $0.timestamp },
             destination: StatisticsDetailView(item: .habit(habit)),
-            itemType: "Habit",
-            isCompleted: false
+            itemType: "Habit"
         )
         .padding(.horizontal)
     }
 
-    /// Days-active percentage measured against the item's own history (from its
-    /// earliest journal entry to today) rather than a hardcoded 365-day year, so
-    /// a goal that's only a few weeks old — or over a year old — reads correctly.
-    private func consistencyPercent(daysWorked: Int, entries: [Date]) -> Int {
-        guard let firstEntry = entries.min() else { return 0 }
-        let totalDays = (Calendar.current.dateComponents([.day], from: firstEntry, to: Date()).day ?? 0) + 1
-        return JournalAnalytics.consistencyRate(daysWorked: daysWorked, totalDays: totalDays)
-    }
-
-    private func statisticsCard<D: View>(title: String, percent: Int, days: Int, gridEntries: [Date], destination: D, itemType: String, isCompleted: Bool) -> some View {
+    private func statisticsCard<D: View>(title: String, percent: Int, days: Int, gridEntries: [Date], destination: D, itemType: String) -> some View {
         NavigationLink(destination: destination) {
             VStack(alignment: .leading, spacing: 8) {
                 // Header section
@@ -215,16 +256,16 @@ struct StatisticsListView: View {
                                 .font(.caption)
                                 .foregroundColor(.gray)
                         }
-                        if isCompleted {
+                        if let goal = destination as? StatisticsDetailView, case .goal(let goalItem) = goal.item, goalItem.isCompleted {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundColor(Theme.success)
+                                .foregroundColor(.green)
                                 .font(.title3)
                         }
                     }
                 }
-
+                
                 Divider()
-
+                
                 // Grid section
                 HalfYearGridView(
                     entries: gridEntries,
@@ -232,17 +273,70 @@ struct StatisticsListView: View {
                 )
                 .allowsHitTesting(false)
             }
+            .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle()
+            .background(Color(.systemGray6))
+            .cornerRadius(10)
             .overlay(
                 Group {
-                    if isCompleted {
-                        RoundedRectangle(cornerRadius: Theme.cardCornerRadius)
-                            .stroke(Theme.success, lineWidth: 2)
+                    if let goal = destination as? StatisticsDetailView, case .goal(let goalItem) = goal.item, goalItem.isCompleted {
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.green, lineWidth: 2)
                     }
                 }
             )
+            .shadow(radius: 2, x: 0, y: 2)
         }
     }
 }
 
+private struct TabButton: View {
+    let title: String
+    let icon: String
+    let isSelected: Bool
+    let position: Position
+    let action: () -> Void
+    
+    enum Position {
+        case left, middle, right
+        
+        var corners: UIRectCorner {
+            switch self {
+            case .left: return [.topLeft, .bottomLeft]
+            case .middle: return []
+            case .right: return [.topRight, .bottomRight]
+            }
+        }
+    }
+    
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                Text(title)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(isSelected ? Color.blue.opacity(0.15) : Color.clear)
+            .foregroundColor(isSelected ? .blue : .secondary)
+            .cornerRadius(8, corners: position.corners)
+        }
+    }
+}
+
+// Add this extension for custom corner radius
+extension View {
+    func cornerRadius(_ radius: CGFloat, corners: UIRectCorner) -> some View {
+        clipShape(RoundedCorner(radius: radius, corners: corners))
+    }
+}
+
+struct RoundedCorner: Shape {
+    var radius: CGFloat = .infinity
+    var corners: UIRectCorner = .allCorners
+
+    func path(in rect: CGRect) -> Path {
+        let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: radius, height: radius))
+        return Path(path.cgPath)
+    }
+}

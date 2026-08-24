@@ -17,23 +17,54 @@ struct AccountView: View {
     }
     
     private var getAllTimeDaysWorked: Int {
-        JournalAnalytics.daysWorked(allEntries)
+        Set(allEntries.map { Calendar.current.startOfDay(for: $0) }).count
     }
-
+    
     private var getCurrentStreak: Int {
-        JournalAnalytics.currentStreak(allEntries)
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        let uniqueDates = Set(allEntries.map { calendar.startOfDay(for: $0) }).sorted(by: >)
+        guard let mostRecentEntry = uniqueDates.first else { return 0 }
+        if mostRecentEntry < yesterday { return 0 }
+        var streak = 0
+        var currentDate = mostRecentEntry
+        while uniqueDates.contains(currentDate) {
+            streak += 1
+            currentDate = calendar.date(byAdding: .day, value: -1, to: currentDate)!
+        }
+        return streak
     }
-
+    
     private var getLongestStreak: Int {
-        JournalAnalytics.longestStreak(allEntries)
+        guard !allEntries.isEmpty else { return 0 }
+        let uniqueDates = Set(allEntries.map { Calendar.current.startOfDay(for: $0) }).sorted()
+        var longestStreak = 0
+        var currentStreak = 1
+        for i in 1..<uniqueDates.count {
+            let previousDate = uniqueDates[i - 1]
+            let currentDate = uniqueDates[i]
+            let daysBetween = Calendar.current.dateComponents([.day], from: previousDate, to: currentDate).day ?? 0
+            if daysBetween == 1 {
+                currentStreak += 1
+                longestStreak = max(longestStreak, currentStreak)
+            } else {
+                currentStreak = 1
+            }
+        }
+        return max(longestStreak, currentStreak)
     }
-
+    
     private func getDaysWorked(for timeRange: TimeRange) -> Int {
-        JournalAnalytics.daysWorked(getFilteredEntries(for: timeRange))
+        let entries = getFilteredEntries(for: timeRange)
+        return Set(entries.map { Calendar.current.startOfDay(for: $0) }).count
     }
-
+    
     private func getConsistencyRate(for timeRange: TimeRange) -> Int {
-        JournalAnalytics.consistencyRate(daysWorked: getDaysWorked(for: timeRange), totalDays: getDaysInPeriod(for: timeRange))
+        let entries = getFilteredEntries(for: timeRange)
+        let days = getDaysInPeriod(for: timeRange)
+        guard days > 0 else { return 0 }
+        return Int((Double(Set(entries.map { Calendar.current.startOfDay(for: $0) }).count) / Double(days)) * 100)
     }
     
     private func getEntriesCount(for timeRange: TimeRange) -> Int {
@@ -246,9 +277,12 @@ struct AccountView: View {
                 calendarViewModel: calendarViewModel
             )
         }
-        .cardStyle()
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
+        .shadow(radius: 2, x: 0, y: 2)
     }
-
+    
     private var statisticsSection: some View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
             switch selectedTimeRange {
@@ -293,7 +327,8 @@ struct AccountView: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .glassEffect(.regular.tint(Theme.accent.opacity(0.3)), in: RoundedRectangle(cornerRadius: Theme.cellCornerRadius))
+                    .background(Color.blue.opacity(0.1))
+                    .cornerRadius(8)
                 }
             }
             .padding(.horizontal)
@@ -306,9 +341,12 @@ struct AccountView: View {
                 timeRange: selectedTimeRange
             )
         }
-        .cardStyle()
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
+        .shadow(radius: 2, x: 0, y: 2)
     }
-
+    
     private var pieChartsSection: some View {
         VStack(alignment: .leading, spacing: 20) {
             LazyVGrid(columns: [
@@ -325,8 +363,11 @@ struct AccountView: View {
                         alignment: .left
                     )
                 }
-                .cardStyle()
-
+                .padding()
+                .background(Color(.systemGray6))
+                .cornerRadius(10)
+                .shadow(radius: 2, x: 0, y: 2)
+                
                 VStack(alignment: .leading) {
                     Text("Activity by Day")
                         .font(.headline)
@@ -337,7 +378,10 @@ struct AccountView: View {
                         alignment: .right
                     )
                 }
-                .cardStyle()
+                .padding()
+                .background(Color(.systemGray6))
+                .cornerRadius(10)
+                .shadow(radius: 2, x: 0, y: 2)
             }
         }
     }

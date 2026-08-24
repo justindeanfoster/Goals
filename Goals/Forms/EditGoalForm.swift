@@ -3,7 +3,7 @@ import SwiftData
 
 struct EditGoalForm: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) var presentationMode
     @Query private var availableHabits: [Habit]
     @Bindable var goal: Goal
     
@@ -22,7 +22,7 @@ struct EditGoalForm: View {
     }
     
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section(header: Text("Goal Details")) {
                     TextField("Goal Title", text: $formData.title)
@@ -57,13 +57,13 @@ struct EditGoalForm: View {
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
-                        dismiss()
+                        presentationMode.wrappedValue.dismiss()
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
                         updateGoal()
-                        dismiss()
+                        presentationMode.wrappedValue.dismiss()
                     }
                 }
             }

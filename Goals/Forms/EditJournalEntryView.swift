@@ -13,7 +13,7 @@ struct EditJournalEntryView: View {
     }
     
     var body: some View {
-        NavigationStack {
+        NavigationView {
             Form {
                 Section {
                     HStack {

@@ -17,9 +17,11 @@ struct StatisticCardView: View {
                 .lineLimit(2)
         }
         .frame(maxWidth: .infinity)
-        .cellStyle()
+        .padding()
+        .background(Color(.systemGray6))
+        .cornerRadius(8)
         .overlay(
-            RoundedRectangle(cornerRadius: Theme.cellCornerRadius)
+            RoundedRectangle(cornerRadius: 8)
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
     }
