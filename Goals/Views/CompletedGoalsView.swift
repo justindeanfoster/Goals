@@ -52,7 +52,7 @@ struct CompletedGoalsView: View {
                         .foregroundColor(.primary)
                     Spacer()
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green)
+                        .foregroundColor(Theme.success)
                 }
                 HStack {
                     Text("Days Worked: \(goal.daysWorked)")
@@ -68,20 +68,17 @@ struct CompletedGoalsView: View {
                         let date = Calendar.current.date(byAdding: .day, value: dayOffset, to: currentWeekStart)!
                         let hasEntry = goal.journalEntries.contains(where: { Calendar.current.isDate($0.timestamp, inSameDayAs: date) })
                         RoundedRectangle(cornerRadius: 2)
-                            .fill(hasEntry ? Color.green : Color.gray)
+                            .fill(hasEntry ? Theme.success : Theme.inactive)
                             .frame(width: 10, height: 10)
                     }
                 }
                 .padding(.top, 4)
             }
-            .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemGray6))
-            .cornerRadius(10)
-            .shadow(radius: 2, x: 0, y: 2)
+            .cardStyle()
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color.green, lineWidth: 2)
+                RoundedRectangle(cornerRadius: Theme.cardCornerRadius)
+                    .stroke(Theme.success, lineWidth: 2)
             )
         }
         .contextMenu {

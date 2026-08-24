@@ -26,11 +26,8 @@ struct JournalEntriesListView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                     }
-                    .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(10)
-                    .shadow(radius: 2, x: 0, y: 2)
+                    .cardStyle()
                     .padding(.vertical, 4)
                     .onTapGesture {
                         onEntryTapped(entry)

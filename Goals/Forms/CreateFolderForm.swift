@@ -21,7 +21,7 @@ struct CreateFolderForm: View {
     ]
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section("Folder Details") {
                     TextField("Folder Name", text: $folderName)
@@ -79,7 +79,7 @@ struct CreateFolderForm: View {
                                             .foregroundColor(.white)
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 5)
-                                            .background(isSelected ? Color.green : Color.blue)
+                                            .background(isSelected ? Theme.success : Theme.accent)
                                             .clipShape(Capsule())
                                     }
                                     .buttonStyle(.plain)
@@ -114,7 +114,7 @@ struct CreateFolderForm: View {
                                             .foregroundColor(.white)
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 5)
-                                            .background(isSelected ? Color.green : Color.blue)
+                                            .background(isSelected ? Theme.success : Theme.accent)
                                             .clipShape(Capsule())
                                     }
                                     .buttonStyle(.plain)

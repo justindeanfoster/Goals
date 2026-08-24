@@ -1,164 +1,111 @@
 import SwiftUI
+import Charts
 
 struct PieSlice: Identifiable, Equatable {
     let id = UUID()
     let value: Double
     let color: Color
     let label: String
-    
+
     static func == (lhs: PieSlice, rhs: PieSlice) -> Bool {
-        lhs.id == rhs.id && 
-        lhs.value == rhs.value && 
+        lhs.id == rhs.id &&
+        lhs.value == rhs.value &&
         lhs.label == rhs.label
     }
-}
-
-struct SliceData {
-    let startAngle: Angle
-    let endAngle: Angle
-    let slice: PieSlice
 }
 
 enum PieChartAlignment {
     case left, right
 }
 
+/// Donut chart built on Swift Charts' `SectorMark`, replacing the previous
+/// hand-rolled `Canvas` implementation and its manual `atan2`-based hit
+/// testing. Gains Dark Mode, Dynamic Type, and VoiceOver/Audio Graphs support
+/// for free, and keeps the same `PieSlice`/`PieChartAlignment` API so call
+/// sites elsewhere in the app are unaffected.
 struct PieChartView: View {
     let slices: [PieSlice]
     let title: String
-    let alignment: PieChartAlignment  // This property is no longer needed but kept for compatibility
-    
-    @State private var selectedSlice: PieSlice?
-    @State private var highlightLocation: CGPoint = .zero
-    
+    let alignment: PieChartAlignment  // kept for source compatibility with existing call sites
+
+    @State private var selectedValue: Double?
+
     init(slices: [PieSlice], title: String, alignment: PieChartAlignment = .left) {
         self.slices = slices
         self.title = title
         self.alignment = alignment
     }
-    
+
     private var total: Double {
         slices.reduce(0) { $0 + $1.value }
     }
-    
-    private var slicesData: [SliceData] {
-        // Ensure the order of slicesData matches the legend and the drawing order
-        var startAngle = Angle.degrees(-90)
-        return slices.enumerated().map { (index, slice) in
-            let angle = Angle.degrees(360 * (slice.value / total))
-            let endAngle = startAngle + angle
-            let data = SliceData(startAngle: startAngle, endAngle: endAngle, slice: slice)
-            startAngle = endAngle
-            return data
+
+    /// Swift Charts' `chartAngleSelection` reports the cumulative data value
+    /// under the touch point rather than a category directly, so we walk the
+    /// running total to find which slice that value falls into — the same
+    /// idea as the old manual angle-boundary walk, just driven by the chart's
+    /// own hit testing instead of hand-computed trigonometry.
+    private var selectedSlice: PieSlice? {
+        guard let selectedValue else { return nil }
+        var cumulative = 0.0
+        for slice in slices {
+            cumulative += slice.value
+            if selectedValue <= cumulative {
+                return slice
+            }
         }
+        return slices.last
     }
-    
+
     var body: some View {
         VStack(spacing: 8) {
-            if (!title.isEmpty) {
+            if !title.isEmpty {
                 Text(title)
                     .font(.headline)
             }
-            
-            GeometryReader { geometry in
-                pieChart
-                    .frame(
-                        width: min(geometry.size.width, geometry.size.height),
-                        height: min(geometry.size.width, geometry.size.height)
-                    )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    // Add animation modifier here
-                    .animation(nil, value: slices) // Disable implicit animations
+
+            Chart(slices) { slice in
+                SectorMark(
+                    angle: .value("Value", slice.value),
+                    innerRadius: .ratio(0.55),
+                    angularInset: 1.5
+                )
+                .foregroundStyle(slice.color)
+                .opacity(selectedSlice == nil || selectedSlice?.id == slice.id ? 1 : 0.35)
+                .cornerRadius(2)
             }
+            .chartLegend(.hidden)
+            .chartAngleSelection(value: $selectedValue)
+            .chartBackground { _ in
+                centerLabel
+            }
+            .animation(.easeOut(duration: 0.15), value: selectedValue)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 150)
     }
-    
-    private var pieChart: some View {
-        Canvas { context, size in
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let radius = min(size.width, size.height) / 2.2 // Slightly reduce radius to prevent edge artifacts
-            
-            for sliceData in slicesData {
-                let path = Path { p in
-                    p.move(to: center)
-                    // Draw COUNTERCLOCKWISE, starting at -90°
-                    p.addArc(center: center,
-                             radius: radius,
-                             startAngle: sliceData.startAngle,
-                             endAngle: sliceData.endAngle,
-                             clockwise: false)
-                    p.closeSubpath()
-                }
-                context.fill(path, with: .color(sliceData.slice.color))
+
+    @ViewBuilder
+    private var centerLabel: some View {
+        VStack(spacing: 2) {
+            if let selectedSlice, total > 0 {
+                Text(selectedSlice.label)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("\(Int((selectedSlice.value / total) * 100))%")
+                    .font(.headline)
+                    .bold()
+            } else if total > 0 {
+                Text("Total")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                Text("\(Int(total))")
+                    .font(.headline)
+                    .bold()
             }
         }
-        .aspectRatio(1, contentMode: .fit)
-        .overlay {
-            GeometryReader { geometry in
-                Color.clear
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { value in
-                                withAnimation(.easeOut(duration: 0.1)) {
-                                    updateSelectedSlice(at: value.location, in: geometry.size)
-                                    highlightLocation = value.location
-                                }
-                            }
-                            .onEnded { _ in
-                                withAnimation(.easeOut(duration: 0.2)) {
-                                    selectedSlice = nil
-                                }
-                            }
-                    )
-                if let selected = selectedSlice {
-                    let text = "\(selected.label): \(Int((selected.value / total) * 100))%"
-                    // Offset the hover above the tap location
-                    Text(text)
-                        .font(.caption)
-                        .padding(8)
-                        .background(Color(.systemBackground))
-                        .cornerRadius(8)
-                        .shadow(radius: 2)
-                        .position(x: highlightLocation.x, y: max(0, highlightLocation.y - 36))
-                        .transition(.opacity)
-                }
-            }
-        }
-    }
-
-    private func updateSelectedSlice(at point: CGPoint, in size: CGSize) {
-        let center = CGPoint(x: size.width / 2, y: size.height / 2)
-        let radius = min(size.width, size.height) / 2
-
-        let dx = point.x - center.x
-        let dy = point.y - center.y
-        let distance = sqrt(dx * dx + dy * dy)
-
-        guard distance <= radius else {
-            selectedSlice = nil
-            return
-        }
-
-        // Calculate the touch angle relative to the drawing's starting angle (-90°)
-        let touchAngle = atan2(dy, dx) * 180 / .pi   // standard angle in degrees
-        var relativeTouchAngle = (touchAngle + 90).truncatingRemainder(dividingBy: 360)
-        if relativeTouchAngle < 0 { relativeTouchAngle += 360 }
-
-        // Iterate slicesData; each slice's relative start is (slice.startAngle + 90) modulo 360.
-        for sliceData in slicesData {
-            let arcLength = sliceData.endAngle.degrees - sliceData.startAngle.degrees
-            var sliceStart = (sliceData.startAngle.degrees + 90).truncatingRemainder(dividingBy: 360)
-            if sliceStart < 0 { sliceStart += 360 }
-            let sliceEnd = sliceStart + arcLength
-
-            if relativeTouchAngle >= sliceStart && relativeTouchAngle < sliceEnd {
-                selectedSlice = sliceData.slice
-                return
-            }
-        }
-        selectedSlice = nil
+        .padding(4)
     }
 }

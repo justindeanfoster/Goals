@@ -85,10 +85,7 @@ struct StatisticsDetailView: View {
                 calendarViewModel: calendarViewModel
             )
         }
-        .padding()
-        .background(Color(.systemGray6))
-        .cornerRadius(10)
-        .shadow(radius: 2, x: 0, y: 2)
+        .cardStyle()
     }
 
     private var statisticsSection: some View {
@@ -138,8 +135,7 @@ struct StatisticsDetailView: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Color.blue.opacity(0.1))
-                    .cornerRadius(8)
+                    .glassEffect(.regular.tint(Theme.accent.opacity(0.3)), in: RoundedRectangle(cornerRadius: Theme.cellCornerRadius))
                 }
             }
             .padding(.horizontal)
@@ -152,10 +148,7 @@ struct StatisticsDetailView: View {
                 timeRange: selectedTimeRange
             )
         }
-        .padding()
-        .background(Color(.systemGray6))
-        .cornerRadius(10)
-        .shadow(radius: 2, x: 0, y: 2)
+        .cardStyle()
     }
 
     private var pieChartsSection: some View {
@@ -175,12 +168,9 @@ struct StatisticsDetailView: View {
                             alignment: .left
                         )
                     }
-                    .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(10)
-                    .shadow(radius: 2, x: 0, y: 2)
+                    .cardStyle()
                 }
-                
+
                 if case .all(let goals, let habits) = item {
                     VStack(alignment: .leading) {
                         Text("Journal Entry Distribution")
@@ -196,12 +186,9 @@ struct StatisticsDetailView: View {
                             alignment: .left
                         )
                     }
-                    .padding()
-                    .background(Color(.systemGray6))
-                    .cornerRadius(10)
-                    .shadow(radius: 2, x: 0, y: 2)
+                    .cardStyle()
                 }
-                
+
                 VStack(alignment: .leading) {
                     Text("Activity by Day of Week")
                         .font(.headline)
@@ -212,10 +199,7 @@ struct StatisticsDetailView: View {
                         alignment: .right
                     )
                 }
-                .padding()
-                .background(Color(.systemGray6))
-                .cornerRadius(10)
-                .shadow(radius: 2, x: 0, y: 2)
+                .cardStyle()
             }
         }
     }
@@ -245,8 +229,7 @@ struct StatisticsDetailView: View {
         case .goal(let goal): return goal.daysWorked
         case .habit(let habit): return habit.daysWorked
         case .all(_, _):
-            let allEntries = getEntries()
-            return Set(allEntries.map { Calendar.current.startOfDay(for: $0) }).count
+            return JournalAnalytics.daysWorked(getEntries())
         }
     }
 
@@ -273,20 +256,18 @@ struct StatisticsDetailView: View {
     }
 
     private func getDaysWorkedInYear() -> Int {
-        let entries = getEntriesForSelectedYear()
-        return Set(entries.map { Calendar.current.startOfDay(for: $0) }).count
+        JournalAnalytics.daysWorked(getEntriesForSelectedYear())
     }
 
     private func getYearConsistencyRate() -> Int {
         let daysInYear = Calendar.current.isDate(calendarViewModel.selectedYearStartDate, equalTo: Date(), toGranularity: .year) ?
             Calendar.current.ordinality(of: .day, in: .year, for: Date())! :
             Calendar.current.range(of: .day, in: .year, for: calendarViewModel.selectedYearStartDate)?.count ?? 365
-        return Int((Double(getDaysWorkedInYear()) / Double(daysInYear)) * 100)
+        return JournalAnalytics.consistencyRate(daysWorked: getDaysWorkedInYear(), totalDays: daysInYear)
     }
 
     private func getAllTimeDaysWorked() -> Int {
-        let entries = getEntries()
-        return Set(entries.map { Calendar.current.startOfDay(for: $0) }).count
+        JournalAnalytics.daysWorked(getEntries())
     }
 
     private func getAllTimeConsistencyRate() -> Int {
@@ -294,44 +275,15 @@ struct StatisticsDetailView: View {
         guard let firstEntry = entries.min(by: { $0 < $1 }) else { return 0 }
         let totalDays = Calendar.current.dateComponents([.day], from: firstEntry, to: Date()).day ?? 0
         guard totalDays > 0 else { return 0 }
-        return Int((Double(getAllTimeDaysWorked()) / Double(totalDays + 1)) * 100)
+        return JournalAnalytics.consistencyRate(daysWorked: getAllTimeDaysWorked(), totalDays: totalDays + 1)
     }
 
     private func getCurrentStreak() -> Int {
-        let entries = getEntries()
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
-        let uniqueDates = Set(entries.map { calendar.startOfDay(for: $0) }).sorted(by: >)
-        guard let mostRecentEntry = uniqueDates.first else { return 0 }
-        if mostRecentEntry < yesterday { return 0 }
-        var streak = 0
-        var currentDate = mostRecentEntry
-        while uniqueDates.contains(currentDate) {
-            streak += 1
-            currentDate = calendar.date(byAdding: .day, value: -1, to: currentDate)!
-        }
-        return streak
+        JournalAnalytics.currentStreak(getEntries())
     }
 
     private func getLongestStreak() -> Int {
-        let entries = getEntries()
-        guard !entries.isEmpty else { return 0 }
-        let uniqueDates = Set(entries.map { Calendar.current.startOfDay(for: $0) }).sorted()
-        var longestStreak = 0
-        var currentStreak = 1
-        for i in 1..<uniqueDates.count {
-            let previousDate = uniqueDates[i - 1]
-            let currentDate = uniqueDates[i]
-            let daysBetween = Calendar.current.dateComponents([.day], from: previousDate, to: currentDate).day ?? 0
-            if daysBetween == 1 {
-                currentStreak += 1
-                longestStreak = max(longestStreak, currentStreak)
-            } else {
-                currentStreak = 1
-            }
-        }
-        return max(longestStreak, currentStreak)
+        JournalAnalytics.longestStreak(getEntries())
     }
 
     private func getPieChartColors(_ count: Int) -> [Color] {
@@ -388,14 +340,11 @@ struct StatisticsDetailView: View {
     }
 
     private func getDaysWorked(for timeRange: TimeRange) -> Int {
-        let entries = getFilteredEntries(for: timeRange)
-        return Set(entries.map { Calendar.current.startOfDay(for: $0) }).count
+        JournalAnalytics.daysWorked(getFilteredEntries(for: timeRange))
     }
-    
+
     private func getConsistencyRate(for timeRange: TimeRange) -> Int {
-        let entries = getFilteredEntries(for: timeRange)
-        let days = getDaysInPeriod(for: timeRange)
-        return Int((Double(Set(entries.map { Calendar.current.startOfDay(for: $0) }).count) / Double(days)) * 100)
+        JournalAnalytics.consistencyRate(daysWorked: getDaysWorked(for: timeRange), totalDays: getDaysInPeriod(for: timeRange))
     }
     
     private func getEntriesCount(for timeRange: TimeRange) -> Int {
